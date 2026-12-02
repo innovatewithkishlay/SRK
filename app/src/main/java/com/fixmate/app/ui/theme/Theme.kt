@@ -1,54 +1,36 @@
 package com.fixmate.app.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = TealPrimary,
-    secondary = TealSecondary,
-    tertiary = SuccessGreen
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = TealPrimary,
-    secondary = TealSecondary,
-    tertiary = SuccessGreen,
-    background = GrayBackground,
-    surface = GrayBackground,
-    onPrimary = androidx.compose.ui.graphics.Color.White,
-    onSecondary = androidx.compose.ui.graphics.Color.Black,
-    onTertiary = androidx.compose.ui.graphics.Color.White,
-    onBackground = androidx.compose.ui.graphics.Color.Black,
-    onSurface = androidx.compose.ui.graphics.Color.Black,
+private val FixMateColors = lightColorScheme(
+    primary = Brand,
+    onPrimary = Color.White,
+    primaryContainer = BrandSoft,
+    onPrimaryContainer = BrandDark,
+    secondary = Ink,
+    onSecondary = Color.White,
+    tertiary = Gold,
+    background = Bg,
+    onBackground = Ink,
+    surface = Color.White,
+    onSurface = Ink,
+    surfaceVariant = BrandSoft,
+    onSurfaceVariant = Muted,
+    surfaceTint = Color.Transparent,
+    outline = Line,
+    outlineVariant = Line,
+    error = Danger,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color.White,
+    surfaceContainerLow = Color.White,
+    surfaceContainerLowest = Color.White
 )
 
 @Composable
-fun FixMateTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+fun FixMateTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = FixMateColors, typography = Typography, content = content)
 }

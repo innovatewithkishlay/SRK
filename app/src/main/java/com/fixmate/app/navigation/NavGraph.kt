@@ -7,152 +7,150 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.fixmate.app.ui.screens.OnboardingScreen
-import com.fixmate.app.ui.screens.SplashScreen
-import com.fixmate.app.ui.screens.admin.AdminDashboardScreen
-import com.fixmate.app.ui.screens.provider.ProviderDashboardScreen
-import com.fixmate.app.ui.screens.user.AIScanScreen
-import com.fixmate.app.ui.screens.user.EmergencySOSScreen
-import com.fixmate.app.ui.screens.user.BookingScreen
-import com.fixmate.app.ui.screens.user.ServiceDetailScreen
-import com.fixmate.app.ui.screens.user.UserDashboardContainer
-import com.fixmate.app.ui.screens.user.UserHomeScreen
+import com.fixmate.app.data.Role
+import com.fixmate.app.ui.screens.admin.AdminContainer
+import com.fixmate.app.ui.screens.admin.BusinessModelScreen
+import com.fixmate.app.ui.screens.auth.AuthScreen
+import com.fixmate.app.ui.screens.common.OnboardingScreen
+import com.fixmate.app.ui.screens.common.PortalSelectScreen
+import com.fixmate.app.ui.screens.common.SplashScreen
+import com.fixmate.app.ui.screens.customer.BookingSuccessScreen
+import com.fixmate.app.ui.screens.customer.CategoryScreen
+import com.fixmate.app.ui.screens.customer.CheckoutScreen
+import com.fixmate.app.ui.screens.customer.CustomerContainer
+import com.fixmate.app.ui.screens.customer.PlusScreen
+import com.fixmate.app.ui.screens.customer.ServiceDetailScreen
+import com.fixmate.app.ui.screens.customer.SosScreen
+import com.fixmate.app.ui.screens.provider.ProviderContainer
 
-import androidx.navigation.compose.navigation
-import com.fixmate.app.ui.screens.RoleSelectionScreen
-import com.fixmate.app.ui.screens.auth.LoginScreen
+private fun portalRoute(role: Role) = when (role) {
+    Role.Customer -> Routes.CUSTOMER
+    Role.Provider -> Routes.PROVIDER
+    Role.Admin -> Routes.ADMIN
+}
 
 @Composable
-fun FixMateNavGraph(
+fun AppNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    startDestination: String = Screen.Splash.route,
-    onRoleSaved: (String) -> Unit,
-    onLogout: () -> Unit
+    resolveStart: suspend () -> String,
+    onLogin: (Role, String) -> Unit,
+    onOnboarded: () -> Unit,
+    onLogout: () -> Unit,
+    onNotify: (String, String) -> Unit
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = modifier
-    ) {
-        composable(Screen.Splash.route) {
-            SplashScreen(onTimeout = {
-                navController.navigate(Screen.Onboarding.route) {
-                    popUpTo(Screen.Splash.route) { inclusive = true }
-                }
+    NavHost(navController = navController, startDestination = Routes.SPLASH, modifier = modifier) {
+        composable(Routes.SPLASH) {
+            SplashScreen(resolveStart = resolveStart, onDone = { dest ->
+                navController.navigate(dest) { popUpTo(Routes.SPLASH) { inclusive = true } }
             })
         }
-        
-        composable(Screen.Onboarding.route) {
+        composable(Routes.ONBOARDING) {
             OnboardingScreen(onFinished = {
-                navController.navigate(Screen.RoleSelection.route) {
-                    popUpTo(Screen.Onboarding.route) { inclusive = true }
-                }
+                onOnboarded()
+                navController.navigate(Routes.PORTALS) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
             })
         }
-        
-        composable(Screen.RoleSelection.route) {
-            RoleSelectionScreen(onRoleSelected = { role ->
-                navController.navigate(Screen.Login.createRoute(role))
-            })
+        composable(Routes.PORTALS) {
+            PortalSelectScreen(onSelect = { navController.navigate(Routes.auth(it.name)) })
         }
-        
         composable(
-            route = Screen.Login.route,
+            Routes.AUTH,
             arguments = listOf(navArgument("role") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val role = backStackEntry.arguments?.getString("role") ?: "User"
-            LoginScreen(
+        ) { entry ->
+            val role = Role.valueOf(entry.arguments?.getString("role") ?: Role.Customer.name)
+            AuthScreen(
                 role = role,
-                onLoginSuccess = {
-                    onRoleSaved(role)
-                    when (role) {
-                        "User" -> navController.navigate(Screen.UserGraph.route) {
-                            popUpTo(Screen.RoleSelection.route) { inclusive = true }
-                        }
-                        "Provider" -> navController.navigate(Screen.ProviderGraph.route) {
-                            popUpTo(Screen.RoleSelection.route) { inclusive = true }
-                        }
-                        "Admin" -> navController.navigate(Screen.AdminGraph.route) {
-                            popUpTo(Screen.RoleSelection.route) { inclusive = true }
-                        }
-                    }
-                },
-                onSignupClick = { /* demo */ }
+                onBack = { navController.popBackStack() },
+                onSuccess = { trade ->
+                    onLogin(role, trade)
+                    navController.navigate(portalRoute(role)) { popUpTo(Routes.PORTALS) { inclusive = true } }
+                }
             )
         }
-        
-        // USER NESTED GRAPH
-        navigation(
-            startDestination = Screen.UserHome.route,
-            route = Screen.UserGraph.route
-        ) {
-            composable(Screen.UserHome.route) {
-                UserDashboardContainer(
-                    onServiceClick = { id -> navController.navigate(Screen.ServiceDetail.createRoute(id)) },
-                    onLogout = onLogout,
-                    onScanClick = { navController.navigate(Screen.AIScan.route) },
-                    onSOSClick = { navController.navigate(Screen.EmergencySOS.route) }
-                )
-            }
-            
-            composable(Screen.AIScan.route) {
-                AIScanScreen(
-                    onBack = { navController.popBackStack() },
-                    onServiceDetected = { serviceId ->
-                        navController.navigate(Screen.ServiceDetail.createRoute(serviceId)) {
-                            popUpTo(Screen.AIScan.route) { inclusive = true }
-                        }
-                    }
-                )
-            }
 
-            composable(Screen.EmergencySOS.route) {
-                EmergencySOSScreen(onBack = { navController.popBackStack() })
-            }
-            composable(
-                route = Screen.ServiceDetail.route,
-                arguments = listOf(navArgument("serviceId") { type = NavType.IntType })
-            ) { backStackEntry ->
-                val serviceId = backStackEntry.arguments?.getInt("serviceId") ?: 1
-                ServiceDetailScreen(
-                    serviceId = serviceId,
-                    onBack = { navController.popBackStack() },
-                    onBook = { navController.navigate(Screen.Booking.createRoute(serviceId)) }
-                )
-            }
-            composable(
-                route = Screen.Booking.route,
-                arguments = listOf(navArgument("serviceId") { type = NavType.IntType })
-            ) { backStackEntry ->
-                val serviceId = backStackEntry.arguments?.getInt("serviceId") ?: 1
-                BookingScreen(
-                    serviceId = serviceId,
-                    onBookingConfirmed = {
-                        navController.popBackStack()
-                    }
-                )
-            }
+        // ---------- Customer ----------
+        composable(Routes.CUSTOMER) {
+            CustomerContainer(
+                onCategory = { navController.navigate(Routes.category(it)) },
+                onService = { navController.navigate(Routes.service(it)) },
+                onSOS = { navController.navigate(Routes.SOS) },
+                onPlus = { navController.navigate(Routes.PLUS) },
+                onLogout = onLogout
+            )
         }
-        
-        // PROVIDER NESTED GRAPH
-        navigation(
-            startDestination = Screen.ProviderDashboard.route,
-            route = Screen.ProviderGraph.route
-        ) {
-            composable(Screen.ProviderDashboard.route) {
-                ProviderDashboardScreen(onLogout = onLogout)
-            }
+        composable(
+            Routes.CATEGORY,
+            arguments = listOf(navArgument("id") { type = NavType.StringType })
+        ) { entry ->
+            CategoryScreen(
+                categoryId = entry.arguments?.getString("id") ?: "plumbing",
+                onBack = { navController.popBackStack() },
+                onService = { navController.navigate(Routes.service(it)) }
+            )
         }
-        
-        // ADMIN NESTED GRAPH
-        navigation(
-            startDestination = Screen.AdminDashboard.route,
-            route = Screen.AdminGraph.route
-        ) {
-            composable(Screen.AdminDashboard.route) {
-                AdminDashboardScreen(onLogout = onLogout)
-            }
+        composable(
+            Routes.SERVICE,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            val id = entry.arguments?.getInt("id") ?: 1
+            ServiceDetailScreen(
+                serviceId = id,
+                onBack = { navController.popBackStack() },
+                onBook = { navController.navigate(Routes.checkout(id, false)) }
+            )
+        }
+        composable(
+            Routes.CHECKOUT,
+            arguments = listOf(
+                navArgument("id") { type = NavType.IntType },
+                navArgument("emergency") { type = NavType.BoolType }
+            )
+        ) { entry ->
+            CheckoutScreen(
+                serviceId = entry.arguments?.getInt("id") ?: 1,
+                emergency = entry.arguments?.getBoolean("emergency") ?: false,
+                onBack = { navController.popBackStack() },
+                onPlus = { navController.navigate(Routes.PLUS) },
+                onBooked = { bookingId ->
+                    onNotify("Booking placed", "Your request is sent to a verified professional.")
+                    navController.navigate(Routes.success(bookingId)) { popUpTo(Routes.CUSTOMER) }
+                }
+            )
+        }
+        composable(
+            Routes.SUCCESS,
+            arguments = listOf(navArgument("id") { type = NavType.IntType })
+        ) { entry ->
+            BookingSuccessScreen(
+                bookingId = entry.arguments?.getInt("id") ?: 0,
+                onHome = { navController.popBackStack(Routes.CUSTOMER, false) }
+            )
+        }
+        composable(Routes.PLUS) {
+            PlusScreen(
+                onBack = { navController.popBackStack() },
+                onJoined = { onNotify("Welcome to MistriGo Plus", "Zero fees and 5% off on every booking.") }
+            )
+        }
+        composable(Routes.SOS) {
+            SosScreen(
+                onBack = { navController.popBackStack() },
+                onDispatch = { serviceId -> navController.navigate(Routes.checkout(serviceId, true)) }
+            )
+        }
+
+        // ---------- Professional ----------
+        composable(Routes.PROVIDER) {
+            ProviderContainer(onLogout = onLogout, onNotify = onNotify)
+        }
+
+        // ---------- Admin ----------
+        composable(Routes.ADMIN) {
+            AdminContainer(onLogout = onLogout, onBusinessModel = { navController.navigate(Routes.BUSINESS) })
+        }
+        composable(Routes.BUSINESS) {
+            BusinessModelScreen(onBack = { navController.popBackStack() })
         }
     }
 }

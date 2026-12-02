@@ -1,107 +1,55 @@
-# FixMate - Modern Home Services App 🏠🛠️
+# MistriGo - घर का हर काम, एक टैप में
 
-FixMate is a comprehensive, UI-based Android application built using **Kotlin** and **Jetpack Compose**. It serves as a bridge between homeowners and professional service providers (plumbers, electricians, cleaners, etc.), featuring a robust multi-role architecture.
+A revenue-generating home-services marketplace for **Uttar Pradesh** (Lucknow, Kanpur, Varanasi, Prayagraj, Gorakhpur, Agra, Meerut, Noida). Built with Kotlin and Jetpack Compose (Material 3).
 
----
+Upgraded from the semester project "FixMate" (a UI-only demo) into a working business model with three connected portals.
 
-## 🎯 Problem Statement
-Finding reliable, verified home service providers (plumbers, electricians, etc.) is often a fragmented and frustrating process for homeowners. Simultaneously, skilled professionals lack a centralized platform to manage their jobs and growth efficiently. 
+## The idea in one line
+Customers in Tier-2/3 UP cities cannot easily find trusted plumbers, electricians, AC and appliance experts. MistriGo connects them with verified professionals and **earns a share of every job**.
 
-**FixMate** solves this by providing a unified, multi-role ecosystem that connects users with trusted experts through a seamless, mobile-first experience, complete with booking management, analytics, and real-time communication.
+## Who pays and why
+| Payer | What they pay | Why they pay |
+|---|---|---|
+| Customer | Service price + Rs 29 platform fee (free with Plus) | Trusted pros, upfront price, 30-day warranty, saved time |
+| Professional | 15% commission, only on completed jobs (10% on Pro plan) | Free daily customers, instant payouts, digital reputation |
+| Emergency customer | Rs 149 priority dispatch | Pro at the door in ~30 minutes |
+| Customer (Plus) | Rs 149 / month | Zero fees + 5% off every booking |
+| Professional (Pro) | Rs 399 / month | Lower commission + shown first |
+| Professional (instant payout) | 2% of amount | Money in minutes instead of 2 days |
 
----
+## Revenue streams
+1. Commission on completed jobs
+2. Customer platform fee
+3. Emergency dispatch fee
+4. Subscriptions (Plus and Pro)
+5. Instant payout fee
 
-The project is designed to showcase core Android development concepts, strictly following a standard academic syllabus (Units I-VI).
+The Admin portal shows all of these live, with a **Business model** screen made for presenting in class.
 
----
+## Portals (demo credentials are pre-filled, just tap Log in)
+- **Customer**: browse 8 categories and 19 services, search, book with date/time slot, promo codes (`FIRST20`, `UP10`, `MISTRI15`), UPI / Card / Wallet / Cash, bill with GST, SOS emergency booking, Plus membership, wallet, bookings with cancel / rate / rebook.
+- **Professional** (choose your trade at login): online toggle, accept/decline requests, start and complete jobs, earnings chart, commission breakdown, withdraw (standard or instant), Pro plan upgrade.
+- **Admin**: revenue overview, GMV and take rate, daily chart, revenue-stream split, commission slider, monthly revenue simulator, approve/suspend professionals, all bookings.
 
-## 🚀 Key Features
+All portals share one live state: a customer booking appears in the professional's Requests; completing it credits the professional and grows admin revenue.
 
-### 👤 User Dashboard
-Designed for a seamless service discovery and booking experience.
-- **Dynamic Home Screen**: Category grids (Plumbing, Cleaning, etc.) and horizontal scrolling for popular services.
-- **Smart Booking**: Integrated Date and Time pickers with service variation selection (Standard/Premium).
-- **Interactive Maps**: Placeholder UI for tracking nearby service providers.
-- **Real-time Chat**: Modern messaging interface for communicating with experts.
-- **Profile Management**: Scoped storage-ready profile image selection UI.
+## Demo script (2 minutes)
+1. Customer: Home > Tap & Leak Repair > Book now > Pay. Note the bill (platform fee + GST).
+2. Log out, choose Professional (Plumbing). Accept the new request > Start > Mark completed.
+3. Earnings tab: see take-home after commission.
+4. Log out, choose Admin: revenue and streams updated. Open Business model.
 
-### 🧑‍🔧 Service Provider Dashboard
-Tailored for professionals to manage their workflow and earnings.
-- **Live Stats**: Overview cards showing Total Jobs, Monthly Earnings, and User Ratings.
-- **Job Management**: Tabbed interface (Pending vs. Completed) using a Horizontal Pager.
-- **Request Handling**: Quick Accept/Reject functionality for incoming service requests.
+## Run
+Open the `SRK` folder in Android Studio, sync Gradle, run on an emulator or device (API 24+).
 
-### 🛠️ Admin Dashboard
-A high-level command center for platform management.
-- **System Overview**: Cards displaying aggregate data (Total Users, Providers, Bookings).
-- **Navigation Drawer**: A slide-out menu for deep navigation into management sections.
-- **Activity Logs**: Feed of recent platform events and alerts.
-
----
-
-## 📚 Syllabus Units Implemented
-
-### 🔥 Unit I: Compose UI Basics
-- **Lazy Layouts**: `LazyColumn` for lists and `LazyVerticalGrid` for service categories.
-- **Interactions**: `LaunchedEffect` for splash screen timing and `ExposedDropdownMenuBox` for spinners.
-- **UI Elements**: Progress Indicators, Custom Star Rating Bars, and Nested Scrolling.
-
-### 🔥 Unit II & III: Communications & Notifications
-- **Intents**: Seamless navigation between screens and role flows.
-- **Notifications**: Implementation of **Notification Channels** and **Pending Intents** for booking updates.
-- **Scheduling**: `AlarmManager` integration for background reminders.
-
-### 📅 Unit III: User Interaction
-- **Dialogs**: Full integration of `DatePickerDialog` and `TimePickerDialog` for booking schedules.
-
-### 🎨 Unit IV: Custom UI Components
-- Developed a library of reusable components:
-  - `CustomButton()`: Themed elevation and rounded corners.
-  - `CustomTextField()`: Standardized input styling.
-  - `CustomCard()`: Material 3 card with shadows.
-  - `CustomRatingBar()`: Interactive star-based feedback UI.
-
-### 💾 Unit V: Data & Permissions
-- **DataStore**: Uses `Preferences DataStore` to persist the selected user role.
-- **Permissions**: Runtime permission handling for Location and Notifications.
-- **Storage**: Scoped storage dummy UI for profile image updates.
-
-### 📊 Unit VI: Navigation & Paging
-- **Navigation Component**: Type-safe routing using Compose Navigation.
-- **Advanced UI**: `TabRow` + `HorizontalPager` and `ModalNavigationDrawer`.
-
----
-
-## 🛠️ Tech Stack
-- **Language**: Kotlin
-- **UI Framework**: Jetpack Compose (100% XML-free)
-- **Design System**: Material Design 3
-- **Architecture**: MVVM (Lightweight)
-- **Data Persistence**: Preferences DataStore
-- **Dependency Management**: Gradle Version Catalog (libs.versions.toml)
-
----
-
-## 📂 Project Structure
-```text
-com.fixmate.app
-├── data             # DataStore and Dummy Data Objects
-├── navigation       # NavHost and Route Definitions
-├── ui
-│   ├── components   # Reusable Custom UI Components
-│   ├── screens      # Dashboards (User, Provider, Admin)
-│   └── theme        # Material 3 Color/Type/Theme tokens
-└── utils            # Notifications, Alarms, and Helpers
+## Structure
 ```
-
----
-
-## 🏁 Getting Started
-1. Clone the repository.
-2. Open in **Android Studio (Ladybug or newer)**.
-3. Sync Gradle and run on an emulator/device with **API 24+**.
-
----
-
-## 📝 License
-This project is for educational purposes as part of the Android Development syllabus.
+com.fixmate.app
+  data/        AppState (shared live state), Pricing (all revenue rules), Catalog, Models
+  navigation/  Routes and NavGraph
+  ui/theme/    Colors, typography, theme
+  ui/components/  Reusable components, charts
+  ui/screens/  common, auth, customer, provider, admin
+  utils/       Notifications
+```
+Note: the code package is still `com.fixmate.app` (the old project name); the app name shown on the phone is MistriGo.
