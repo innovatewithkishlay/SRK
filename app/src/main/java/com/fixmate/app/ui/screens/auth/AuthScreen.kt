@@ -11,19 +11,26 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fixmate.app.data.AppState
+import com.fixmate.app.data.AuthResult
 import com.fixmate.app.data.Catalog
 import com.fixmate.app.data.Role
+import com.fixmate.app.data.User
 import com.fixmate.app.ui.components.*
 import com.fixmate.app.ui.theme.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
-fun AuthScreen(role: Role, onBack: () -> Unit, onSuccess: (trade: String) -> Unit) {
+fun AuthScreen(role: Role, onBack: () -> Unit, onSuccess: (User) -> Unit) {
     val canSignUp = role != Role.Admin
+    val scope = rememberCoroutineScope()
     var tab by remember { mutableIntStateOf(0) }
     val demoUser = when (role) {
         Role.Customer -> "aarav@mistrigo.in"
@@ -32,10 +39,11 @@ fun AuthScreen(role: Role, onBack: () -> Unit, onSuccess: (trade: String) -> Uni
     }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf(demoUser) }
-    var password by remember { mutableStateOf("demo1234") }
+    var password by remember { mutableStateOf(AppState.DEMO_PASSWORD) }
     var trade by remember { mutableStateOf("plumbing") }
-    var city by remember { mutableStateOf(AppState.city) }
+    var city by remember { mutableStateOf("Lucknow") }
     var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(false) }
     val signup = tab == 1
 
     Scaffold(containerColor = Bg, topBar = { BackTopBar(role.label + " portal", onBack) }) { pad ->
@@ -55,7 +63,10 @@ fun AuthScreen(role: Role, onBack: () -> Unit, onSuccess: (trade: String) -> Uni
             Spacer(Modifier.height(24.dp))
 
             if (canSignUp) {
-                SegmentedTabs(listOf("Log in", "Sign up"), tab, { tab = it; error = null })
+                SegmentedTabs(listOf("Log in", "Sign up"), tab, {
+                    tab = it; error = null
+                    if (it == 1) { email = ""; password = "" } else { email = demoUser; password = AppState.DEMO_PASSWORD }
+                })
                 Spacer(Modifier.height(20.dp))
             }
 
@@ -63,11 +74,11 @@ fun AuthScreen(role: Role, onBack: () -> Unit, onSuccess: (trade: String) -> Uni
                 AppTextField(name, { name = it }, "Full name", leadingIcon = Icons.Default.Person)
                 Spacer(Modifier.height(14.dp))
             }
-            AppTextField(email, { email = it }, "Email or mobile number", leadingIcon = Icons.Default.Email, keyboardType = KeyboardType.Email)
+            AppTextField(email, { email = it }, "Email", leadingIcon = Icons.Default.Email, keyboardType = KeyboardType.Email)
             Spacer(Modifier.height(14.dp))
-            AppTextField(password, { password = it }, "Password", leadingIcon = Icons.Default.Lock, password = true)
+            AppTextField(password, { password = it }, "Password (min 6 characters)", leadingIcon = Icons.Default.Lock, password = true)
 
-            if (role == Role.Provider) {
+            if (signup && role == Role.Provider) {
                 Spacer(Modifier.height(20.dp))
                 Text("Your trade", fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(10.dp))
@@ -89,25 +100,47 @@ fun AuthScreen(role: Role, onBack: () -> Unit, onSuccess: (trade: String) -> Uni
                 Text(it, color = Danger, fontSize = 13.sp)
             }
             Spacer(Modifier.height(24.dp))
-            PrimaryButton(if (signup) "Create account" else "Log in", onClick = {
-                when {
-                    email.isBlank() || password.length < 4 -> error = "Enter your email/mobile and a password (min 4 characters)."
-                    signup && name.isBlank() -> error = "Please enter your name."
-                    else -> {
-                        if (role == Role.Customer) {
-                            if (signup) AppState.userName = name.trim()
-                            AppState.city = city
+            PrimaryButton(
+                text = if (loading) "Please wait..." else if (signup) "Create account" else "Log in",
+                enabled = !loading,
+                onClick = {
+                    error = null
+                    loading = true
+                    scope.launch {
+                        val result = if (signup) AppState.register(name, email, password, role, city, trade)
+                        else AppState.login(email, password, role)
+                        withContext(Dispatchers.Main) {
+                            loading = false
+                            when (result) {
+                                is AuthResult.Error -> error = result.message
+                                is AuthResult.Ok -> {
+                                    AppState.startSession(result.user)
+                                    onSuccess(result.user)
+                                }
+                            }
                         }
-                        onSuccess(if (role == Role.Provider) trade else "")
                     }
                 }
-            })
+            )
             Spacer(Modifier.height(16.dp))
             AppCard(color = BrandSoft, bordered = false) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, null, tint = Brand, modifier = Modifier.size(20.dp))
-                    Spacer(Modifier.width(10.dp))
-                    Text("Demo mode: credentials are pre-filled. Just tap the button.", color = BrandDark, fontSize = 13.sp)
+                Column(Modifier.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Info, null, tint = Brand, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Text(
+                            if (signup) "Your account is saved securely on this phone. Passwords are stored as a salted hash, never as plain text."
+                            else "Demo account is pre-filled (password ${AppState.DEMO_PASSWORD}). Or sign up with your own details.",
+                            color = BrandDark, fontSize = 13.sp
+                        )
+                    }
+                    if (!signup && role == Role.Provider) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Other trades: suresh.pro@ (electrician), anita.pro@ (cleaning), sanjay.pro@ (AC)  + mistrigo.in",
+                            color = BrandDark.copy(alpha = 0.8f), fontSize = 12.sp
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(24.dp))

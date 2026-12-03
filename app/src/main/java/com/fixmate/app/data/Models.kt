@@ -2,6 +2,9 @@ package com.fixmate.app.data
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
 
 enum class Role(val label: String) { Customer("Customer"), Provider("Professional"), Admin("Admin") }
 
@@ -13,6 +16,8 @@ enum class BookingStatus(val label: String) {
     Cancelled("Cancelled"),
     Rejected("Declined")
 }
+
+// ---------------------------------------------------------------- static catalog (not stored in DB)
 
 data class Category(
     val id: String,
@@ -35,8 +40,38 @@ data class Service(
     val inclusions: List<String>
 )
 
+data class Quote(
+    val base: Int,
+    val discount: Int,
+    val customerFee: Int,
+    val emergencyFee: Int,
+    val gst: Int,
+    val total: Int,
+    val commission: Int,
+    val payout: Int
+)
+
+// ---------------------------------------------------------------- database tables
+
+/** An account. Passwords are never stored: only a salted hash. */
+@Entity(tableName = "users", indices = [Index(value = ["email"], unique = true)])
+data class User(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val name: String,
+    val email: String,
+    val passwordHash: String,
+    val salt: String,
+    val role: String,
+    val city: String,
+    val proId: Int = 0,          // for Professional accounts: the matching row in `pros`
+    val isPlus: Boolean = false,
+    val wallet: Int = 0,
+    val createdAt: Long = 0L
+)
+
+@Entity(tableName = "pros")
 data class Pro(
-    val id: Int,
+    @PrimaryKey val id: Int,
     val name: String,
     val categoryId: String,
     val city: String,
@@ -46,11 +81,13 @@ data class Pro(
     val verified: Boolean,
     val proPlan: Boolean,
     val suspended: Boolean = false,
-    val online: Boolean = true
+    val online: Boolean = true,
+    val withdrawn: Int = 0
 )
 
+@Entity(tableName = "bookings")
 data class Booking(
-    val id: Int,
+    @PrimaryKey val id: Int,
     val serviceId: Int,
     val proId: Int,
     val customer: String,
@@ -69,18 +106,15 @@ data class Booking(
     val payout: Int,
     val emergency: Boolean,
     val payMethod: String,
-    val rating: Int = 0
+    val rating: Int = 0,
+    val customerId: Int = -1
 ) {
     val platformRevenue: Int get() = commission + customerFee + emergencyFee
 }
 
-data class Quote(
-    val base: Int,
-    val discount: Int,
-    val customerFee: Int,
-    val emergencyFee: Int,
-    val gst: Int,
-    val total: Int,
-    val commission: Int,
-    val payout: Int
+/** Simple key/value table for platform settings (commission rate, subscriber counts...). */
+@Entity(tableName = "settings")
+data class Setting(
+    @PrimaryKey val name: String,
+    val value: String
 )

@@ -106,7 +106,7 @@ private fun OverviewTab(onLogout: () -> Unit, onBusinessModel: () -> Unit) {
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatTile("Customers", "%,d".format(AppState.customersBase + AppState.plusMembers), Modifier.weight(1f), Brand, BrandSoft, Icons.Default.People)
+                StatTile("Customers", "%,d".format(AppState.customersBase + AppState.registeredCustomers), Modifier.weight(1f), Brand, BrandSoft, Icons.Default.People)
                 StatTile("Plus members", AppState.plusMembers.toString(), Modifier.weight(1f), Color(0xFFB45309), GoldSoft, Icons.Default.WorkspacePremium)
             }
         }
@@ -173,7 +173,7 @@ private fun RevenueTab() {
                     }
                     Text("Charged to professionals on every completed job. Pro plan members pay 5 points less.", color = Muted, fontSize = 12.sp)
                     Slider(
-                        value = AppState.commissionRate, onValueChange = { AppState.commissionRate = (it * 100).roundToInt() / 100f },
+                        value = AppState.commissionRate, onValueChange = { AppState.updateCommission((it * 100).roundToInt() / 100f) },
                         valueRange = 0.05f..0.30f, steps = 24,
                         colors = SliderDefaults.colors(thumbColor = Brand, activeTrackColor = Brand, inactiveTrackColor = BrandSoft)
                     )

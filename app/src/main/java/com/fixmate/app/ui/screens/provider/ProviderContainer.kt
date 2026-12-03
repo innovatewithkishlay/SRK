@@ -93,7 +93,24 @@ private fun JobsTab(onNotify: (String, String) -> Unit) {
         item {
             SegmentedTabs(listOf("Requests (${requests.size})", "Active (${active.size})", "Done (${done.size})"), seg, { seg = it })
         }
-        if (!pro.online && seg == 0) {
+        if (!pro.verified) {
+            item {
+                AppCard(color = GoldSoft, bordered = false) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.HourglassTop, null, tint = Color(0xFFB45309))
+                        Spacer(Modifier.width(12.dp))
+                        Text("Your profile is under review. Customers can book you once the admin verifies your account.", color = Color(0xFF92400E), fontSize = 13.sp)
+                    }
+                }
+            }
+        } else if (pro.suspended) {
+            item {
+                AppCard(color = DangerSoft, bordered = false) {
+                    Text("Your account is suspended. Please contact MistriGo support.", Modifier.padding(14.dp), color = Danger, fontSize = 13.sp)
+                }
+            }
+        }
+        if (pro.verified && !pro.online && seg == 0) {
             item { AppCard(color = GoldSoft, bordered = false) { Text("You're offline. Go online to receive new job requests.", Modifier.padding(14.dp), color = Color(0xFF92400E), fontSize = 13.sp) } }
         }
         if (list.isEmpty()) {

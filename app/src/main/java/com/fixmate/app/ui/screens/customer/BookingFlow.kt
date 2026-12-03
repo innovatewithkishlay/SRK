@@ -170,6 +170,7 @@ fun CheckoutScreen(serviceId: Int, emergency: Boolean, onBack: () -> Unit, onPlu
     val rate = pro?.let { AppState.commissionFor(it) } ?: AppState.commissionRate
     val q = Pricing.quote(s.basePrice, couponPct, AppState.isPlus, emergency, rate)
     val walletShort = method == "Wallet" && AppState.wallet < q.total
+    var submitted by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = Bg,
@@ -180,9 +181,10 @@ fun CheckoutScreen(serviceId: Int, emergency: Boolean, onBack: () -> Unit, onPlu
                     if (walletShort) Text("Wallet balance is ${AppState.wallet.inr()}. Add money or choose another method.", color = Danger, fontSize = 12.sp, modifier = Modifier.padding(bottom = 8.dp))
                     PrimaryButton(
                         text = if (method == "Cash") "Confirm booking  |  Pay ${q.total.inr()} in cash" else "Pay ${q.total.inr()} & confirm",
-                        enabled = !walletShort && address.isNotBlank(),
+                        enabled = !walletShort && address.isNotBlank() && !submitted,
                         container = if (emergency) Danger else Ink,
                         onClick = {
+                            submitted = true
                             val b = AppState.createBooking(s, if (emergency) 0 else day, slot, address, couponPct, emergency, method)
                             onBooked(b.id)
                         }

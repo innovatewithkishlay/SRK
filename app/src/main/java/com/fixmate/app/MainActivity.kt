@@ -15,7 +15,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import com.fixmate.app.data.AppState
-import com.fixmate.app.data.Catalog
 import com.fixmate.app.data.DataStoreManager
 import com.fixmate.app.data.Role
 import com.fixmate.app.navigation.AppNavGraph
@@ -49,32 +48,21 @@ class MainActivity : ComponentActivity() {
                     navController = navController,
                     modifier = Modifier.fillMaxSize(),
                     resolveStart = {
-                        val saved = store.getRole.first()
-                        if (!saved.isNullOrBlank()) {
-                            val role = Role.valueOf(saved)
-                            AppState.role = role
-                            val trade = store.getTrade.first().orEmpty()
-                            if (role == Role.Provider && trade.isNotBlank()) {
-                                Catalog.pros.firstOrNull { it.categoryId == trade }?.let { AppState.providerId = it.id }
-                            }
-                            when (role) {
-                                Role.Customer -> Routes.CUSTOMER
+                        AppState.bootstrap(applicationContext)
+                        val uid = store.sessionUserId.first()
+                        if (uid != null && AppState.restore(uid)) {
+                            when (AppState.role) {
                                 Role.Provider -> Routes.PROVIDER
                                 Role.Admin -> Routes.ADMIN
+                                else -> Routes.CUSTOMER
                             }
                         } else if (store.onboarded.first()) Routes.PORTALS else Routes.ONBOARDING
                     },
-                    onLogin = { role, trade ->
-                        AppState.role = role
-                        if (role == Role.Provider) {
-                            Catalog.pros.firstOrNull { it.categoryId == trade }?.let { AppState.providerId = it.id }
-                        }
-                        scope.launch { store.saveRole(role.name, trade) }
-                    },
+                    onLogin = { user -> scope.launch { store.saveSession(user.id) } },
                     onOnboarded = { scope.launch { store.setOnboarded() } },
                     onLogout = {
-                        AppState.role = null
-                        scope.launch { store.saveRole("", "") }
+                        AppState.logout()
+                        scope.launch { store.clearSession() }
                         navController.navigate(Routes.PORTALS) { popUpTo(0) { inclusive = true } }
                     },
                     onNotify = { title, msg -> NotificationHelper.show(this@MainActivity, title, msg) }

@@ -8,6 +8,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.fixmate.app.data.Role
+import com.fixmate.app.data.User
 import com.fixmate.app.ui.screens.admin.AdminContainer
 import com.fixmate.app.ui.screens.admin.BusinessModelScreen
 import com.fixmate.app.ui.screens.auth.AuthScreen
@@ -34,7 +35,7 @@ fun AppNavGraph(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     resolveStart: suspend () -> String,
-    onLogin: (Role, String) -> Unit,
+    onLogin: (User) -> Unit,
     onOnboarded: () -> Unit,
     onLogout: () -> Unit,
     onNotify: (String, String) -> Unit
@@ -62,8 +63,8 @@ fun AppNavGraph(
             AuthScreen(
                 role = role,
                 onBack = { navController.popBackStack() },
-                onSuccess = { trade ->
-                    onLogin(role, trade)
+                onSuccess = { user ->
+                    onLogin(user)
                     navController.navigate(portalRoute(role)) { popUpTo(Routes.PORTALS) { inclusive = true } }
                 }
             )

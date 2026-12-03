@@ -28,7 +28,9 @@ import com.fixmate.app.data.AppState
 import com.fixmate.app.data.Role
 import com.fixmate.app.ui.components.*
 import com.fixmate.app.ui.theme.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,7 +50,8 @@ fun SplashScreen(resolveStart: suspend () -> String, onDone: (String) -> Unit) {
     LaunchedEffect(Unit) {
         show = true
         delay(1700)
-        onDone(resolveStart())
+        val destination = resolveStart()
+        withContext(Dispatchers.Main) { onDone(destination) }
     }
     Box(Modifier.fillMaxSize().background(Bg), contentAlignment = Alignment.Center) {
         Column(Modifier.alpha(alpha).scale(scale), horizontalAlignment = Alignment.CenterHorizontally) {

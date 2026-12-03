@@ -294,7 +294,7 @@ private fun ProCard(p: Pro) {
 private fun BookingsTab(onService: (Int) -> Unit) {
     var seg by rememberSaveable { mutableIntStateOf(0) }
     var rateId by remember { mutableStateOf<Int?>(null) }
-    val mine = AppState.bookings.filter { it.customer == AppState.userName }
+    val mine = AppState.bookings.filter { it.customerId == AppState.currentUser?.id }
     val upcoming = mine.filter { it.status in listOf(BookingStatus.Requested, BookingStatus.Accepted, BookingStatus.InProgress) }
     val past = mine.filter { it !in upcoming }
     val list = if (seg == 0) upcoming else past
@@ -365,7 +365,7 @@ private fun BookingCard(b: Booking, onRate: () -> Unit, onRebook: () -> Unit) {
             when (b.status) {
                 BookingStatus.Requested, BookingStatus.Accepted -> {
                     Spacer(Modifier.height(12.dp))
-                    SoftButton("Cancel booking", { AppState.setStatus(b.id, BookingStatus.Cancelled) }, Modifier.fillMaxWidth(), DangerSoft, Danger)
+                    SoftButton("Cancel booking", { AppState.cancelBooking(b.id) }, Modifier.fillMaxWidth(), DangerSoft, Danger)
                 }
                 BookingStatus.Completed -> {
                     Spacer(Modifier.height(12.dp))
